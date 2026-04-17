@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QR//GEN — URL to QR Code</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#1a1a24;
+  --border:#2a2a3a;
+  --accent:#00ff9d;
+  --accent2:#7c3aed;
+  --accent3:#ff6b35;
+  --text:#e8e8f0;
+  --muted:#6b6b80;
+  --danger:#ff4757;
+  --font-mono:'Space Mono',monospace;
+  --font-body:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+
+/* Animated grid bg */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,157,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,157,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+/* ── Header ── */
+header{
+  position:relative;z-index:1;
+  padding:2.5rem 2rem 2rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;flex-wrap:wrap;
+}
+.logo{
+  font-family:var(--font-mono);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;
+  color:var(--accent);
+  display:flex;align-items:center;gap:.4rem;
+}
+.logo span{color:var(--muted)}
+.tagline{font-size:.8rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+
+/* ── Layout ── */
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;display:grid;gap:2rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:720px){.grid-2{grid-template-columns:1fr}}
+
+/* ── Card ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.8rem;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+}
+.card-title{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:1.4rem;display:flex;align-items:center;gap:.5rem}
+.card-title svg{width:14px;height:14px;opacity:.7}
+
+/* ── Form ── */
+.field{margin-bottom:1.2rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;font-family:var(--font-mono);letter-spacing:.05em}
+input[type=text],input[type=url]{
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:var(--font-mono);font-size:.9rem;padding:.75rem 1rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,157,.1)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.color-field{display:flex;align-items:center;gap:.6rem}
+input[type=color]{
+  width:40px;height:38px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;padding:2px;
+}
+.color-hex{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-mono);font-size:.85rem;padding:.6rem .8rem;outline:none}
+
+/* ── Button ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.75rem 1.4rem;border-radius:8px;font-family:var(--font-mono);font-size:.85rem;font-weight:700;
+  cursor:pointer;border:none;transition:all .2s;letter-spacing:.05em;text-transform:uppercase;
+}
+.btn-primary{background:var(--accent);color:#000;width:100%;justify-content:center;font-size:.9rem;padding:.9rem}
+.btn-primary:hover{background:#00e88a;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,157,.3)}
+.btn-primary:active{transform:none}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);font-size:.75rem;padding:.5rem .9rem}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid transparent;font-size:.75rem;padding:.4rem .7rem}
+.btn-danger:hover{border-color:var(--danger);background:rgba(255,71,87,.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important}
+
+/* ── QR Result ── */
+#qr-result{display:none;flex-direction:column;align-items:center;gap:1.4rem}
+.qr-wrap{
+  background:#fff;border-radius:12px;padding:1.2rem;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5);
+  animation:pop .4s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+#qr-img{display:block;width:200px;height:200px;image-rendering:pixelated}
+.qr-meta{text-align:center;width:100%}
+.qr-id{font-family:var(--font-mono);font-size:.75rem;color:var(--accent);letter-spacing:.1em}
+.qr-url-display{font-size:.8rem;color:var(--muted);margin-top:.3rem;word-break:break-all;max-width:260px}
+.dl-btn{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;
+  padding:.65rem 1.4rem;font-family:var(--font-mono);font-size:.8rem;cursor:pointer;
+  display:flex;align-items:center;gap:.5rem;text-decoration:none;
+  transition:all .2s;letter-spacing:.05em;
+}
+.dl-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,255,157,.05)}
+
+/* ── Stats Chip ── */
+.stats-chip{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(0,255,157,.08);border:1px solid rgba(0,255,157,.2);
+  border-radius:20px;padding:.3rem .85rem;font-family:var(--font-mono);font-size:.75rem;color:var(--accent);
+}
+
+/* ── History Table ── */
+.history-list{display:flex;flex-direction:column;gap:.75rem}
+.history-item{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;
+  transition:border-color .2s;cursor:pointer;
+}
+.history-item:hover{border-color:rgba(0,255,157,.3)}
+.history-thumb{width:48px;height:48px;border-radius:6px;object-fit:contain;background:#fff;padding:3px;flex-shrink:0}
+.history-info{flex:1;min-width:0}
+.history-label{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-url{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.15rem}
+.history-meta{display:flex;align-items:center;gap:.6rem;margin-top:.3rem}
+.scan-badge{font-family:var(--font-mono);font-size:.7rem;color:var(--accent);background:rgba(0,255,157,.08);border-radius:4px;padding:.1rem .4rem}
+.date-badge{font-size:.7rem;color:var(--muted)}
+.history-actions{display:flex;gap:.4rem;flex-shrink:0}
+.empty-state{text-align:center;padding:2.5rem;color:var(--muted);font-family:var(--font-mono);font-size:.8rem}
+
+/* ── Loader ── */
+.spinner{
+  width:20px;height:20px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;
+  border-radius:50%;animation:spin .6s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:100;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:.85rem 1.2rem;font-family:var(--font-mono);font-size:.8rem;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;
+}
+#toast.show{transform:none;opacity:1}
+#toast.success{border-color:var(--accent);color:var(--accent)}
+#toast.error{border-color:var(--danger);color:var(--danger)}
+
+/* ── Stats Panel ── */
+#stats-panel{display:none}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border:none}
+.stat-label{font-size:.8rem;color:var(--muted)}
+.stat-value{font-family:var(--font-mono);font-size:.85rem;color:var(--text)}
+.scan-log{margin-top:.8rem;max-height:140px;overflow-y:auto}
+.scan-log-item{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">QR<span>//</span>GEN</div>
+    <div class="tagline">URL → QR Code Generator + Scan Tracker</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="grid-2">
+
+    <!-- ── Generator Panel ── -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
+        Generate QR Code
+      </div>
+
+      <div class="field">
+        <label>Target URL *</label>
+        <input type="url" id="url-input" placeholder="https://example.com" required/>
+      </div>
+      <div class="field">
+        <label>Label (optional)</label>
+        <input type="text" id="label-input" placeholder="My QR Code"/>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>QR Color</label>
+          <div class="color-field">
+            <input type="color" id="fill-color" value="#000000"/>
+            <input type="text" class="color-hex" id="fill-hex" value="#000000" maxlength="7"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Background</label>
+          <div class="color-field">
+            <input type="color" id="back-color" value="#ffffff"/>
+            <input type="text" class="color-hex" id="back-hex" value="#ffffff" maxlength="7"/>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="gen-btn" onclick="generateQR()">
+        <span id="btn-text">Generate QR Code</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+
+      <!-- Result -->
+      <div id="qr-result" style="margin-top:1.8rem">
+        <div class="qr-wrap">
+          <img id="qr-img" src="" alt="QR Code"/>
+        </div>
+        <div class="qr-meta">
+          <div class="qr-id" id="qr-id-display">──</div>
+          <div class="qr-url-display" id="qr-url-display"></div>
+        </div>
+        <div class="stats-chip">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+          <span id="scan-count">0</span> scans
+        </div>
+        <a id="dl-link" class="dl-btn" href="#" download>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PNG
+        </a>
+      </div>
+    </div>
+
+    <!-- ── Stats Panel ── -->
+    <div class="card" id="stats-panel">
+      <div class="card-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Scan Analytics
+      </div>
+      <div id="stats-content">
+        <div class="stat-row"><span class="stat-label">QR ID</span><span class="stat-value" id="s-id">─</span></div>
+        <div class="stat-row"><span class="stat-label">Label</span><span class="stat-value" id="s-label">─</span></div>
+        <div class="stat-row"><span class="stat-label">Target URL</span><span class="stat-value" id="s-url" style="word-break:break-all;text-align:right;max-width:200px;font-size:.75rem">─</span></div>
+        <div class="stat-row"><span class="stat-label">Total Scans</span><span class="stat-value" id="s-scans" style="color:var(--accent);font-size:1.2rem">0</span></div>
+        <div class="stat-row"><span class="stat-label">Created</span><span class="stat-value" id="s-created" style="font-size:.75rem">─</span></div>
+        <div style="margin-top:1rem">
+          <div class="card-title" style="margin-bottom:.6rem">Recent Scans</div>
+          <div class="scan-log" id="scan-log-list">
+            <div class="empty-state" style="padding:1rem">No scans yet — share your QR code!</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.6rem">
+          <button class="btn btn-ghost" onclick="refreshStats(currentId)">↻ Refresh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── History ── -->
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:.5rem">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        All QR Codes
+      </span>
+      <button class="btn btn-ghost" onclick="loadHistory()">↻ Refresh</button>
+    </div>
+    <div id="history-list" class="history-list">
+      <div class="empty-state">No QR codes yet. Generate your first one! ↑</div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+const API = '';
+let currentId = null;
+
+// ── Color sync ──
+document.getElementById('fill-color').addEventListener('input',e=>{document.getElementById('fill-hex').value=e.target.value});
+document.getElementById('back-color').addEventListener('input',e=>{document.getElementById('back-hex').value=e.target.value});
+document.getElementById('fill-hex').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))document.getElementById('fill-color').value=e.target.value});
+document.getElementById('back-hex').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))document.getElementById('back-color').value=e.target.value});
+
+// ── Generate ──
+async function generateQR(){
+  const url = document.getElementById('url-input').value.trim();
+  if(!url){toast('Enter a URL first','error');return;}
+  try{new URL(url)}catch{toast('Invalid URL format','error');return;}
+
+  setLoading(true);
+  try{
+    const res = await fetch(`${API}/api/generate`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        url,
+        label:document.getElementById('label-input').value.trim(),
+        fill_color:document.getElementById('fill-hex').value||'#000000',
+        back_color:document.getElementById('back-hex').value||'#ffffff',
+      })
+    });
+    if(!res.ok)throw new Error(await res.text());
+    const data = await res.json();
+    showResult(data);
+    loadHistory();
+    toast('QR code generated!','success');
+  }catch(e){toast('Error: '+e.message,'error')}
+  finally{setLoading(false)}
+}
+
+function showResult(data){
+  currentId = data.id;
+  const ts = Date.now();
+  document.getElementById('qr-img').src = `${API}/api/qr/${data.id}/image?t=${ts}`;
+  document.getElementById('qr-id-display').textContent = `ID: ${data.id}`;
+  document.getElementById('qr-url-display').textContent = data.url;
+  document.getElementById('scan-count').textContent = data.scans;
+  document.getElementById('dl-link').href = `${API}/api/qr/${data.id}/download`;
+  document.getElementById('dl-link').download = `qr_${data.id}.png`;
+  document.getElementById('qr-result').style.display='flex';
+  document.getElementById('stats-panel').style.display='block';
+  refreshStats(data.id);
+}
+
+async function refreshStats(id){
+  if(!id)return;
+  try{
+    const res = await fetch(`${API}/api/stats/${id}`);
+    const d = await res.json();
+    document.getElementById('s-id').textContent = d.id;
+    document.getElementById('s-label').textContent = d.label||'—';
+    document.getElementById('s-url').textContent = d.url;
+    document.getElementById('s-scans').textContent = d.scans;
+    document.getElementById('s-created').textContent = new Date(d.created_at+'Z').toLocaleString();
+    document.getElementById('scan-count').textContent = d.scans;
+    const log = document.getElementById('scan-log-list');
+    if(d.recent_scans.length){
+      log.innerHTML = d.recent_scans.map(s=>`<div class="scan-log-item">📍 ${new Date(s+'Z').toLocaleString()}</div>`).join('');
+    }else{
+      log.innerHTML='<div class="empty-state" style="padding:.8rem">No scans recorded yet.</div>';
+    }
+  }catch(e){console.error(e)}
+}
+
+async function loadHistory(){
+  try{
+    const res = await fetch(`${API}/api/qrcodes`);
+    const list = await res.json();
+    const el = document.getElementById('history-list');
+    if(!list.length){el.innerHTML='<div class="empty-state">No QR codes yet.</div>';return;}
+    el.innerHTML = list.map(q=>`
+      <div class="history-item" onclick="selectQR('${q.id}','${escapeJS(q.url)}','${escapeJS(q.label)}',${q.scans},'${q.created_at}')">
+        <img class="history-thumb" src="${API}/api/qr/${q.id}/image" alt="QR"/>
+        <div class="history-info">
+          <div class="history-label">${escapeHTML(q.label||q.url)}</div>
+          <div class="history-url">${escapeHTML(q.url)}</div>
+          <div class="history-meta">
+            <span class="scan-badge">⚡ ${q.scans} scans</span>
+            <span class="date-badge">${formatDate(q.created_at)}</span>
+          </div>
+        </div>
+        <div class="history-actions">
+          <a class="btn btn-ghost" href="${API}/api/qr/${q.id}/download" download onclick="e=>e.stopPropagation()" title="Download">↓</a>
+          <button class="btn btn-danger" onclick="event.stopPropagation();deleteQR('${q.id}')" title="Delete">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }catch(e){console.error(e)}
+}
+
+function selectQR(id, url, label, scans, created_at){
+  currentId = id;
+  const ts = Date.now();
+  document.getElementById('qr-img').src = `${API}/api/qr/${id}/image?t=${ts}`;
+  document.getElementById('qr-id-display').textContent = `ID: ${id}`;
+  document.getElementById('qr-url-display').textContent = url;
+  document.getElementById('scan-count').textContent = scans;
+  document.getElementById('dl-link').href = `${API}/api/qr/${id}/download`;
+  document.getElementById('qr-result').style.display='flex';
+  document.getElementById('stats-panel').style.display='block';
+  refreshStats(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteQR(id){
+  if(!confirm('Delete this QR code?'))return;
+  await fetch(`${API}/api/qr/${id}`,{method:'DELETE'});
+  if(currentId===id){document.getElementById('qr-result').style.display='none';document.getElementById('stats-panel').style.display='none'}
+  loadHistory();
+  toast('Deleted','success');
+}
+
+// ── Helpers ──
+function setLoading(v){
+  document.getElementById('gen-btn').disabled=v;
+  document.getElementById('btn-text').textContent=v?'Generating…':'Generate QR Code';
+  document.getElementById('spinner').style.display=v?'block':'none';
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+type;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2800);
+}
+
+function formatDate(iso){const d=new Date(iso+'Z');return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function escapeHTML(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function escapeJS(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,'\\\'').replace(/"/g,'\\"')}
+
+// ── Enter key ──
+document.getElementById('url-input').addEventListener('keydown',e=>{if(e.key==='Enter')generateQR()});
+
+// ── Init ──
+loadHistory();
+</script>
+</body>
+</html>
