@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # QR//GEN — URL to QR Code Generator + Scan Tracker
 
 A production-grade QR code generator with scan analytics built with FastAPI and Python.
@@ -87,3 +88,4 @@ gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
 ```
 
 For Docker deployment, wrap in a `Dockerfile` using `python:3.11-slim`.
+
