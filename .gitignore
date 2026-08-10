@@ -1,0 +1,23 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# SQLite database
+qr_store.db
+
+# Generated QR images
+qr_codes/
+
+# macOS files
+.DS_Store
+
+# Editor files
+*.swp
